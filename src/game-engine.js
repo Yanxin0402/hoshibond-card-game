@@ -82,6 +82,7 @@ export class GameEngine {
     if (target?.kind==="unit") {
       const defender=enemy.field.find(u=>u.instanceId===target.id);
       if (!defender) return {ok:false,message:"找不到目標。"};
+      if (guards.length && !defender.guard) return {ok:false,message:"對方有守護夥伴，必須先攻擊守護夥伴。"};
       const a=attacker.currentAttack, d=defender.currentAttack;
       defender.currentHealth-=a; attacker.currentHealth-=d;
       this.note(`「${attacker.name}」與「${defender.name}」交戰。`);
