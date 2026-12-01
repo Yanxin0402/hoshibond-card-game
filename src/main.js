@@ -54,7 +54,7 @@ function bindBattle(){
   }
  }));
  workspace.querySelector('#end-turn')?.addEventListener('click',()=>{
-  engine.endTurn('player');chooseAiAction(engine);selectedAttacker=null;battleView();
+  engine.endTurn('player');chooseAiAction(engine);selectedAttacker=null;selectedSpell=null;battleView();
  });
  workspace.querySelector('#restart')?.addEventListener('click',startBattle);
 }
