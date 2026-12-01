@@ -20,7 +20,7 @@ test("summons a unit and spends its energy",()=>{
  assert.equal(g.state.player.energy,0);
 });
 test("an enemy-targeted spell damages a selected unit",()=>{
- const g=new GameEngine(cards,deck);
+ const g=new GameEngine(cards,["demo-003","demo-001","demo-002",...deck]);
  g.state.player.energy=3;
  g.state.ai.field.push({...cards.find(c=>c.id==="demo-001"),instanceId:"spell-target",currentAttack:1,currentHealth:2,canAttack:false,attacked:false});
  const i=g.state.player.hand.findIndex(c=>c.id==="demo-003");
