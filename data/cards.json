@@ -31,7 +31,8 @@
     "effectId": "arcane-bolt",
     "effectText": "對敵方目標造成 2 點傷害。",
     "description": "對敵方主角或夥伴造成 2 點傷害。",
-    "image": "assets/cards/demo-003.webp"
+    "image": "assets/cards/demo-003.webp",
+    "targetType": "enemy"
   },
   {
     "id": "demo-004",
