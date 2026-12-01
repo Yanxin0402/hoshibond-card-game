@@ -77,7 +77,8 @@ export class GameEngine {
     if (!attacker || !attacker.canAttack || attacker.attacked) return {ok:false,message:"這個夥伴目前不能攻擊。"};
     const enemy=this.state[enemySide];
     const guards=enemy.field.filter(u=>u.guard && u.currentHealth>0);
-    if (target?.kind==="hero" && guards.length) return {ok:false,message:"對方有守護夥伴，必須先處理守護。"};
+    const targetKind=target?.kind||"hero";
+    if (targetKind==="hero" && guards.length) return {ok:false,message:"對方有守護夥伴，必須先處理守護。"};
     if (target?.kind==="unit") {
       const defender=enemy.field.find(u=>u.instanceId===target.id);
       if (!defender) return {ok:false,message:"找不到目標。"};
@@ -110,7 +111,6 @@ export class GameEngine {
   endTurn(side) {
     if(this.state.active!==side || this.state.winner) return {ok:false};
     if(side==="player") {
-      this.state.turn++;
       this.beginTurn("ai");
     } else {
       this.state.turn++;
