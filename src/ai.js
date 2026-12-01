@@ -7,12 +7,12 @@ export function chooseAiAction(engine) {
     if(!playable.length) break;
     engine.playCard("ai",playable[0].index);
   }
-  const enemyGuards=s.player.field.filter(u=>u.guard);
   for(const unit of [...ai.field]) {
-    if(!unit.canAttack || unit.attacked) continue;
-    const target=enemyGuards[0] || s.player.field.find(u=>u.currentHealth<=unit.currentAttack);
+    if(!unit.canAttack || unit.attacked || s.winner) continue;
+    const guard=s.player.field.find(u=>u.guard && u.currentHealth>0);
+    const target=guard || s.player.field.find(u=>u.currentHealth<=unit.currentAttack);
     if(target) engine.attack("ai",unit.instanceId,{kind:"unit",id:target.instanceId});
-    else if(!enemyGuards.length) engine.attack("ai",unit.instanceId,{kind:"hero"});
+    else engine.attack("ai",unit.instanceId,{kind:"hero"});
   }
   engine.endTurn("ai");
 }
