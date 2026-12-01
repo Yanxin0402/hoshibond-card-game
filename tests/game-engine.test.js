@@ -19,6 +19,17 @@ test("summons a unit and spends its energy",()=>{
  assert.equal(g.state.player.field.length,1);
  assert.equal(g.state.player.energy,0);
 });
+test("an enemy-targeted spell damages a selected unit",()=>{
+ const g=new GameEngine(cards,deck);
+ g.state.player.energy=3;
+ g.state.ai.field.push({...cards.find(c=>c.id==="demo-001"),instanceId:"spell-target",currentAttack:1,currentHealth:2,canAttack:false,attacked:false});
+ const i=g.state.player.hand.findIndex(c=>c.id==="demo-003");
+ if(i<0) throw new Error("Spell card missing from test hand");
+ const before=g.state.ai.field[0].currentHealth;
+ assert.equal(g.playCard("player",i,{kind:"unit",id:"spell-target"}).ok,true);
+ assert.equal(g.state.ai.field[0].currentHealth,before-2);
+ assert.equal(g.state.ai.field.length,0);
+});
 test("a guard prevents direct hero attacks",()=>{
  const g=new GameEngine(cards,deck);
  g.state.ai.field.push({...cards.find(c=>c.id==="demo-002"),instanceId:"guard-test",currentAttack:1,currentHealth:4,canAttack:false,attacked:false});
