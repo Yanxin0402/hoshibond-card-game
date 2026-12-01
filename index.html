@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#171426" />
+  <meta name="description" content="星絆物語・萌系卡牌對戰" />
+  <title>星絆物語・萌系卡牌對戰</title>
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><strong>星絆物語</strong><small>HOSHI BOND</small></div></div>
+      <div class="top-actions"><span class="version">REMAKE · v0.1.0</span><button id="sound-toggle" class="icon-button" aria-label="切換音效">♫</button></div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="hero-copy"><p class="eyebrow">A STARLIGHT CARD ADVENTURE</p><h1>讓星光，連結每一份羈絆。</h1><p class="lead">召喚夥伴、組成牌組，在星能交織的戰場上展開冒險。</p>
+          <div class="hero-actions"><button class="primary" data-page="battle">開始對戰 <span>↗</span></button><button class="secondary" data-page="collection">探索卡牌</button></div>
+        </div>
+        <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="star-core">✧</div><span class="art-caption">YOUR STORY<br/>BEGINS HERE</span></div>
+      </section>
+      <section class="section-heading"><div><p class="eyebrow">GAME MENU</p><h2>冒險大廳</h2></div><span class="muted">選擇你的下一步</span></section>
+      <section class="menu-grid">
+        <button class="menu-card featured" data-page="battle"><span class="menu-icon">⚔</span><span class="menu-title">對戰模式</span><span class="menu-desc">與 AI 展開星能決鬥</span><span class="menu-arrow">↗</span></button>
+        <button class="menu-card" data-page="collection"><span class="menu-icon">✧</span><span class="menu-title">卡牌圖鑑</span><span class="menu-desc">瀏覽夥伴與魔法卡</span><span class="menu-arrow">↗</span></button>
+        <button class="menu-card" data-page="decks"><span class="menu-icon">▤</span><span class="menu-title">牌組管理</span><span class="menu-desc">打造專屬戰術組合</span><span class="menu-arrow">↗</span></button>
+        <button class="menu-card" data-page="ranking"><span class="menu-icon">◇</span><span class="menu-title">系列強度</span><span class="menu-desc">查看強度與操作難度</span><span class="menu-arrow">↗</span></button>
+      </section>
+      <section id="workspace" class="workspace" hidden></section>
+    </main>
+    <footer><span>星絆物語・萌系卡牌對戰</span><span>獨立重建專案 · 持續開發中</span></footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
