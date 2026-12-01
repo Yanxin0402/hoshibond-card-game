@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import cards from "../data/cards.json" with { type: "json" };
+import { readFileSync } from "node:fs";
+const cards = JSON.parse(readFileSync(new URL("../data/cards.json", import.meta.url), "utf8"));
 import { GameEngine } from "../src/game-engine.js";
 
 const deck=["demo-001","demo-002","demo-003","demo-004","demo-005","demo-006","demo-001","demo-002","demo-003","demo-004"];
