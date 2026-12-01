@@ -53,7 +53,7 @@ export class GameEngine {
   }
   canPlay(side, handIndex) {
     const p=this.state[side], card=p.hand[handIndex];
-    return !!card && this.state.active===side && !this.state.winner && p.energy>=card.cost && (card.type!=="夥伴" || p.field.length<5);
+    return !!card && this.state.active===side && !this.state.winner && p.energy>=card.cost && ((card.type!=="夥伴" && card.type!=="角色") || p.field.length<5);
   }
   playCard(side, handIndex, target=null) {
     if (!this.canPlay(side,handIndex)) return {ok:false,message:"星能不足、場地已滿，或目前不是你的回合。"};
