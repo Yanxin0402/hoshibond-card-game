@@ -16,7 +16,7 @@ function battleView(){
  const field=(side,owner)=>s[owner].field.map(u=>`<button class="unit-card ${u.guard?'guard':''} ${selectedAttacker===u.instanceId?'selected':''}" data-unit="${owner}:${u.instanceId}"><strong>${u.name}</strong><small>${u.guard?'守護 · ':''}${u.canAttack&&!u.attacked?'可攻擊':'休整中'}</small><b>${u.currentAttack} / ${u.currentHealth}</b></button>`).join('')||'<span class="empty-field">尚無夥伴</span>';
  workspace.innerHTML=`
  <div class="battle-head"><div><p class="eyebrow">BATTLE FIELD · TURN ${s.turn}</p><h2>星絆對戰</h2></div><button class="action" id="end-turn">結束回合 ↗</button></div>
- <div class="status-row"><div class="hero-status enemy"><small>AI OPPONENT</small><strong>生命 ${a.heroHealth}</strong><span>星能 ${a.energy}/${a.maxEnergy}</span></div><div class="turn-label">${s.active==='player'?'你的回合':'對手回合'} · ${p.energy}/${p.maxEnergy} 星能</div><div class="hero-status"><small>PLAYER</small><strong>生命 ${p.heroHealth}</strong><span>手牌 ${p.hand.length} 張</span></div></div>
+ <div class="status-row"><button class="hero-status enemy target-hero" data-hero="ai"><small>AI OPPONENT · 點此攻擊</small><strong>生命 ${a.heroHealth}</strong><span>星能 ${a.energy}/${a.maxEnergy}</span></button><div class="turn-label">${s.active==='player'?'你的回合':'對手回合'} · ${p.energy}/${p.maxEnergy} 星能</div><div class="hero-status"><small>PLAYER</small><strong>生命 ${p.heroHealth}</strong><span>手牌 ${p.hand.length} 張</span></div></div>
  <section class="battle-zone"><h3>對手場地</h3><div class="field-row">${field('enemy','ai')}</div><div class="battle-divider">✦ 星能交鋒 ✦</div><h3>你的場地</h3><div class="field-row">${field('player','player')}</div></section>
  <section class="hand-area"><div class="hand-title"><h3>你的手牌</h3><span class="muted">點選卡牌使用；選擇夥伴後再點擊攻擊目標</span></div><div class="hand-row">${hand||'<span class="empty-field">目前沒有手牌</span>'}</div></section>
  <div class="battle-bottom"><div><h3>戰鬥紀錄</h3><p>${s.log.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</p></div><button class="action" id="restart">重新開始</button></div>
@@ -29,6 +29,9 @@ function bindBattle(){
   if(c.type==='夥伴'||c.type==='角色'){const r=engine.playCard('player',i);selectedAttacker=null;if(!r.ok) alert(r.message);}
   else {const r=engine.playCard('player',i);if(!r.ok) alert(r.message);}
   battleView();
+ }));
+ workspace.querySelectorAll('[data-hero]').forEach(btn=>btn.addEventListener('click',()=>{
+  if(selectedAttacker){const r=engine.attack('player',selectedAttacker,{kind:'hero'});selectedAttacker=null;if(!r.ok)alert(r.message);battleView();}
  }));
  workspace.querySelectorAll('[data-unit]').forEach(btn=>btn.addEventListener('click',()=>{
   const [side,id]=btn.dataset.unit.split(':');
