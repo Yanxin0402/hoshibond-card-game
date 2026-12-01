@@ -39,6 +39,15 @@ test("a guard prevents direct hero attacks",()=>{
  assert.equal(result.ok,false);
  assert.equal(g.state.ai.heroHealth,before);
 });
+test("a guard must be attacked before another enemy unit",()=>{
+ const g=new GameEngine(cards,deck);
+ g.state.player.field.push({...cards.find(c=>c.id==="demo-005"),instanceId:"attacker-guard-test",currentAttack:3,currentHealth:2,canAttack:true,attacked:false});
+ g.state.ai.field.push({...cards.find(c=>c.id==="demo-002"),instanceId:"guard-priority",currentAttack:1,currentHealth:4,canAttack:false,attacked:false});
+ g.state.ai.field.push({...cards.find(c=>c.id==="demo-001"),instanceId:"other-target",currentAttack:1,currentHealth:2,canAttack:false,attacked:false});
+ const result=g.attack("player","attacker-guard-test",{kind:"unit",id:"other-target"});
+ assert.equal(result.ok,false);
+ assert.equal(g.state.ai.field.find(u=>u.instanceId==="other-target").currentHealth,2);
+});
 test("a unit attack deals simultaneous combat damage",()=>{
  const g=new GameEngine(cards,deck);
  g.state.player.field.push({...cards.find(c=>c.id==="demo-005"),instanceId:"p",currentAttack:3,currentHealth:2,canAttack:true,attacked:false});
