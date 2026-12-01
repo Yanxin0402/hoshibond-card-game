@@ -1,5 +1,70 @@
 [
-  {"id":"demo-001","name":"星光見習生","series":"星絆初始","type":"夥伴","cost":1,"attack":1,"health":2,"description":"示範卡牌。正式效果與完整卡表將逐步補入。","image":"assets/cards/demo-001.webp"},
-  {"id":"demo-002","name":"月影守望者","series":"星絆初始","type":"夥伴","cost":2,"attack":1,"health":4,"description":"示範守護型夥伴，供圖鑑與介面測試。","image":"assets/cards/demo-002.webp"},
-  {"id":"demo-003","name":"星塵飛彈","series":"星絆初始","type":"魔法","cost":2,"description":"示範魔法卡。正式效果引擎尚待實作。","image":"assets/cards/demo-003.webp"}
+  {
+    "id": "demo-001",
+    "name": "星光見習生",
+    "series": "星絆初始",
+    "type": "夥伴",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "description": "踏上旅程的見習夥伴。",
+    "image": "assets/cards/demo-001.webp"
+  },
+  {
+    "id": "demo-002",
+    "name": "月影守望者",
+    "series": "星絆初始",
+    "type": "夥伴",
+    "cost": 2,
+    "attack": 1,
+    "health": 4,
+    "guard": true,
+    "description": "守護：對手必須優先攻擊此夥伴。",
+    "image": "assets/cards/demo-002.webp"
+  },
+  {
+    "id": "demo-003",
+    "name": "星塵飛彈",
+    "series": "星絆初始",
+    "type": "魔法",
+    "cost": 2,
+    "effectId": "arcane-bolt",
+    "effectText": "對敵方目標造成 2 點傷害。",
+    "description": "對敵方主角或夥伴造成 2 點傷害。",
+    "image": "assets/cards/demo-003.webp"
+  },
+  {
+    "id": "demo-004",
+    "name": "晨曦療癒",
+    "series": "星絆初始",
+    "type": "魔法",
+    "cost": 2,
+    "effectId": "minor-heal",
+    "effectText": "恢復主角 3 點生命。",
+    "description": "恢復己方主角 3 點生命。",
+    "image": "assets/cards/demo-004.webp"
+  },
+  {
+    "id": "demo-005",
+    "name": "琉璃劍士",
+    "series": "星絆初始",
+    "type": "夥伴",
+    "cost": 3,
+    "attack": 3,
+    "health": 2,
+    "description": "攻守均衡的前線夥伴。",
+    "image": "assets/cards/demo-005.webp"
+  },
+  {
+    "id": "demo-006",
+    "name": "星界巨像",
+    "series": "星絆初始",
+    "type": "夥伴",
+    "cost": 5,
+    "attack": 4,
+    "health": 6,
+    "guard": true,
+    "description": "高生命守護夥伴。",
+    "image": "assets/cards/demo-006.webp"
+  }
 ]
