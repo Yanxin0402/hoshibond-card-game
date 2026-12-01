@@ -3,7 +3,7 @@ export const EFFECTS = {
     const enemy = owner === "player" ? "ai" : "player";
     if (target?.kind === "unit") {
       const unit = state[enemy].field.find(x => x.instanceId === target.id);
-      if (unit) unit.health -= 2;
+      if (unit) unit.currentHealth -= 2;
     } else {
       state[enemy].heroHealth = Math.max(0, state[enemy].heroHealth - 2);
     }
