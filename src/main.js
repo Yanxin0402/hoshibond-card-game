@@ -7,7 +7,14 @@ const workspace=document.querySelector('#workspace');
 let engine=null;
 let selectedAttacker=null;
 let selectedSpell=null;
-const deckIds=decks[0]?.cards?.length?decks[0].cards:["demo-001","demo-002","demo-003","demo-005"];
+const defaultDeckIds=decks[0]?.cards?.length?decks[0].cards:["demo-001","demo-002","demo-003","demo-005"];
+function loadDeck(){try{const saved=JSON.parse(localStorage.getItem('hoshibond-deck')||'null');return Array.isArray(saved)&&saved.every(id=>cards.some(c=>c.id===id))?saved:[...defaultDeckIds];}catch{return [...defaultDeckIds];}}
+let deckIds=loadDeck();
+function saveDeck(){try{localStorage.setItem('hoshibond-deck',JSON.stringify(deckIds));}catch{}}
+function bindDeckEditor(){
+ workspace.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{if(deckIds.length>=30)return;deckIds.push(b.dataset.add);saveDeck();showPage('decks');}));
+ workspace.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(deckIds.length<=10)return;const i=deckIds.lastIndexOf(b.dataset.remove);if(i>=0)deckIds.splice(i,1);saveDeck();showPage('decks');}));
+}
 const byId=id=>cards.find(c=>c.id===id);
 function cardView(c){return `<article class="game-card"><small>${c.series} · ${c.type}</small><h3>${c.name}</h3><p>${c.description}</p><b>星能 ${c.cost}　ATK ${c.attack??'—'} / HP ${c.health??'—'}</b></article>`;}
 function battleView(){
@@ -54,10 +61,13 @@ function bindBattle(){
 function startBattle(){engine=new GameEngine(cards,deckIds);selectedAttacker=null;battleView();}
 const pages={
  collection:()=>`<h2>卡牌圖鑑</h2><p class="muted">目前收錄 ${cards.length} 張測試卡牌；圖片可放入 assets/cards/。</p><div class="card-list">${cards.map(cardView).join('')}</div>`,
- decks:()=>`<h2>牌組管理</h2><p class="muted">目前使用「${decks[0]?.name||'測試牌組'}」。牌組編輯與匯入匯出將於下一階段製作。</p><div class="card-list">${deckIds.map(id=>byId(id)).filter(Boolean).map(cardView).join('')}</div>`,
+ decks:()=>{
+  const counts=Object.fromEntries(cards.map(c=>[c.id,deckIds.filter(id=>id===c.id).length]));
+  return `<h2>牌組管理</h2><p class="muted">編輯你的測試牌組；變更會保存在目前瀏覽器。牌組張數：${deckIds.length}（10～30 張）</p><div class="deck-editor">${cards.map(c=>`<article class="game-card deck-edit-card"><div><small>${c.series} · 星能 ${c.cost}</small><h3>${c.name}</h3><p>${c.description}</p><b>${c.attack!==undefined?`ATK ${c.attack} / HP ${c.health}`:c.effectText}</b></div><div class="deck-edit-actions"><button class="action" data-remove="${c.id}" ${deckIds.length<=10||!counts[c.id]?'disabled':''}>−</button><strong>${counts[c.id]||0}</strong><button class="action" data-add="${c.id}" ${deckIds.length>=30?'disabled':''}>＋</button></div></article>`).join('')}</div><div class="deck-footer"><span>目前牌組 ${deckIds.length} / 30 張</span><button class="action" id="reset-deck">還原預設牌組</button></div>`;
+ },
  ranking:()=>`<h2>系列強度與難易度</h2><p class="muted">尚未進行足夠的 AI 對戰模擬，因此不顯示虛構勝率或排名。</p><div class="game-card"><strong>下一階段</strong><p>建立批次對戰模擬器，累積各系列勝率、平均回合數及操作難度，再產生四象限分析。</p></div>`,
  battle:()=>{startBattle();return workspace.innerHTML;}
 };
-function showPage(page){workspace.hidden=false;if(page==='battle'){pages.battle();}else workspace.innerHTML=pages[page]?.()??'';workspace.scrollIntoView({behavior:'smooth',block:'start'});}
+function showPage(page){workspace.hidden=false;if(page==='battle'){pages.battle();}else{workspace.innerHTML=pages[page]?.()??'';if(page==='decks'){bindDeckEditor();workspace.querySelector('#reset-deck')?.addEventListener('click',()=>{deckIds=[...defaultDeckIds];saveDeck();showPage('decks');});}}workspace.scrollIntoView({behavior:'smooth',block:'start'});}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelector('#sound-toggle').addEventListener('click',e=>{e.currentTarget.classList.toggle('active');e.currentTarget.textContent=e.currentTarget.classList.contains('active')?'♫':'♪';});
