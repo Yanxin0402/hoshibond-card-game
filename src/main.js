@@ -1,12 +1,56 @@
 import cards from '../data/cards.json';
+import decks from '../data/decks.json';
+import { GameEngine } from './game-engine.js';
+import { chooseAiAction } from './ai.js';
+
 const workspace=document.querySelector('#workspace');
+let engine=null;
+let selectedAttacker=null;
+let selectedSpell=null;
+const deckIds=decks[0]?.cards?.length?decks[0].cards:["demo-001","demo-002","demo-003","demo-005"];
+const byId=id=>cards.find(c=>c.id===id);
+function cardView(c){return `<article class="game-card"><small>${c.series} · ${c.type}</small><h3>${c.name}</h3><p>${c.description}</p><b>星能 ${c.cost}　ATK ${c.attack??'—'} / HP ${c.health??'—'}</b></article>`;}
+function battleView(){
+ const s=engine.snapshot(), p=s.player, a=s.ai;
+ const hand=p.hand.map((c,i)=>`<button class="battle-card" data-hand="${i}" ${p.energy<c.cost?'disabled':''}><small>${c.type} · ${c.cost} 星能</small><strong>${c.name}</strong><span>${c.attack!==undefined?`ATK ${c.attack} / HP ${c.health}`:c.effectText}</span></button>`).join('');
+ const field=(side,owner)=>s[owner].field.map(u=>`<button class="unit-card ${u.guard?'guard':''} ${selectedAttacker===u.instanceId?'selected':''}" data-unit="${owner}:${u.instanceId}"><strong>${u.name}</strong><small>${u.guard?'守護 · ':''}${u.canAttack&&!u.attacked?'可攻擊':'休整中'}</small><b>${u.currentAttack} / ${u.currentHealth}</b></button>`).join('')||'<span class="empty-field">尚無夥伴</span>';
+ workspace.innerHTML=`
+ <div class="battle-head"><div><p class="eyebrow">BATTLE FIELD · TURN ${s.turn}</p><h2>星絆對戰</h2></div><button class="action" id="end-turn">結束回合 ↗</button></div>
+ <div class="status-row"><div class="hero-status enemy"><small>AI OPPONENT</small><strong>生命 ${a.heroHealth}</strong><span>星能 ${a.energy}/${a.maxEnergy}</span></div><div class="turn-label">${s.active==='player'?'你的回合':'對手回合'} · ${p.energy}/${p.maxEnergy} 星能</div><div class="hero-status"><small>PLAYER</small><strong>生命 ${p.heroHealth}</strong><span>手牌 ${p.hand.length} 張</span></div></div>
+ <section class="battle-zone"><h3>對手場地</h3><div class="field-row">${field('enemy','ai')}</div><div class="battle-divider">✦ 星能交鋒 ✦</div><h3>你的場地</h3><div class="field-row">${field('player','player')}</div></section>
+ <section class="hand-area"><div class="hand-title"><h3>你的手牌</h3><span class="muted">點選卡牌使用；選擇夥伴後再點擊攻擊目標</span></div><div class="hand-row">${hand||'<span class="empty-field">目前沒有手牌</span>'}</div></section>
+ <div class="battle-bottom"><div><h3>戰鬥紀錄</h3><p>${s.log.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</p></div><button class="action" id="restart">重新開始</button></div>
+ `;
+ bindBattle();
+}
+function bindBattle(){
+ workspace.querySelectorAll('[data-hand]').forEach(btn=>btn.addEventListener('click',()=>{
+  const i=Number(btn.dataset.hand), c=engine.state.player.hand[i];
+  if(c.type==='夥伴'||c.type==='角色'){const r=engine.playCard('player',i);selectedAttacker=null;if(!r.ok) alert(r.message);}
+  else {const r=engine.playCard('player',i);if(!r.ok) alert(r.message);}
+  battleView();
+ }));
+ workspace.querySelectorAll('[data-unit]').forEach(btn=>btn.addEventListener('click',()=>{
+  const [side,id]=btn.dataset.unit.split(':');
+  if(side==='player'){
+   const u=engine.state.player.field.find(x=>x.instanceId===id);
+   if(u?.canAttack&&!u.attacked){selectedAttacker=id;battleView();return;}
+  } else if(selectedAttacker){
+   const r=engine.attack('player',selectedAttacker,{kind:'unit',id});selectedAttacker=null;if(!r.ok)alert(r.message);battleView();return;
+  }
+ }));
+ workspace.querySelector('#end-turn')?.addEventListener('click',()=>{
+  engine.endTurn('player');chooseAiAction(engine);selectedAttacker=null;battleView();
+ });
+ workspace.querySelector('#restart')?.addEventListener('click',startBattle);
+}
+function startBattle(){engine=new GameEngine(cards,deckIds);selectedAttacker=null;battleView();}
 const pages={
- collection:()=>`<h2>卡牌圖鑑</h2><p class="muted">目前收錄的示範卡牌資料；後續可持續匯入完整卡表。</p><div class="card-list">${cards.map(c=>cardView(c)).join('')}</div>`,
- decks:()=>`<h2>牌組管理</h2><p class="muted">牌組資料採獨立 JSON 管理，後續加入新增、編輯、匯入與匯出功能。</p><div class="game-card"><strong>星光新手牌組</strong><p>目前示範牌組：${cards.slice(0,3).map(c=>c.name).join('、')}</p></div>`,
- ranking:()=>`<h2>系列強度與難易度</h2><p class="muted">排名資料尚未匯入。未經模擬測試前不會捏造勝率或名次。</p><div class="game-card"><strong>排名模組待建立</strong><p>預計呈現系列勝率、操作難度與四象限分析。</p></div>`,
- battle:()=>`<h2>對戰測試場</h2><p class="muted">基礎回合流程測試區。正式卡牌效果與 AI 還在建置中。</p><div class="game-card"><div class="eyebrow">PLAYER</div><h3 id="player-hp">主角生命：20</h3><div class="eyebrow">AI OPPONENT</div><h3 id="ai-hp">對手生命：20</h3><button class="action" id="test-attack">進行一次測試攻擊（造成 2 點傷害）</button><p id="battle-log">戰鬥準備就緒。</p></div>`
+ collection:()=>`<h2>卡牌圖鑑</h2><p class="muted">目前收錄 ${cards.length} 張測試卡牌；圖片可放入 assets/cards/。</p><div class="card-list">${cards.map(cardView).join('')}</div>`,
+ decks:()=>`<h2>牌組管理</h2><p class="muted">目前使用「${decks[0]?.name||'測試牌組'}」。牌組編輯與匯入匯出將於下一階段製作。</p><div class="card-list">${deckIds.map(id=>byId(id)).filter(Boolean).map(cardView).join('')}</div>`,
+ ranking:()=>`<h2>系列強度與難易度</h2><p class="muted">尚未進行足夠的 AI 對戰模擬，因此不顯示虛構勝率或排名。</p><div class="game-card"><strong>下一階段</strong><p>建立批次對戰模擬器，累積各系列勝率、平均回合數及操作難度，再產生四象限分析。</p></div>`,
+ battle:()=>{startBattle();return workspace.innerHTML;}
 };
-function cardView(c){return `<article class="game-card"><small>${c.series} · ${c.type}</small><h3>${c.name}</h3><p>${c.description}</p><b>星能 ${c.cost}　ATK ${c.attack??'—'} / HP ${c.health??'—'}</b></article>`}
-function showPage(page){workspace.hidden=false;workspace.innerHTML=pages[page]?.()??'';workspace.scrollIntoView({behavior:'smooth',block:'start'});if(page==='battle'){let hp=20;document.querySelector('#test-attack').onclick=()=>{hp=Math.max(0,hp-2);document.querySelector('#ai-hp').textContent='對手生命：'+hp;document.querySelector('#battle-log').textContent=hp===0?'測試對戰結束。':'你對對手造成 2 點傷害。';};}}
+function showPage(page){workspace.hidden=false;if(page==='battle'){pages.battle();}else workspace.innerHTML=pages[page]?.()??'';workspace.scrollIntoView({behavior:'smooth',block:'start'});}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelector('#sound-toggle').addEventListener('click',e=>{e.currentTarget.classList.toggle('active');e.currentTarget.textContent=e.currentTarget.classList.contains('active')?'♫':'♪';});
